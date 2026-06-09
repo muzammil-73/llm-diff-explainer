@@ -1,0 +1,35 @@
+name: CI
+
+# Trigger this workflow on every push and pull request
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1 — Check out the code from GitHub
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Step 2 — Install Python
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Step 3 — Install all dependencies
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Step 4 — Run the linter to catch code style issues
+      - name: Run linter
+        run: pip install ruff && ruff check .
+
+      # Step 5 — Run the tests
+      - name: Run tests
+        run: pytest tests/ -v

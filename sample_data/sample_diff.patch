@@ -1,0 +1,19 @@
+diff --git a/auth/login.py b/auth/login.py
+index 83db48f..f735c23 100644
+--- a/auth/login.py
++++ b/auth/login.py
+@@ -12,7 +12,7 @@ import jwt
+ 
+ def validate_token(token: str) -> bool:
+-    decoded = jwt.decode(token, SECRET_KEY)
++    decoded = jwt.decode(token, SECRET_KEY, algorithms=["HS256"])
+     return decoded is not None
+ 
+-def login(username: str, password: str):
++def login(username: str, password: str, remember_me: bool = False):
+     user = db.query(User).filter_by(username=username).first()
+     if not user or not check_password(user.password, password):
+         raise ValueError("Invalid credentials")
++    if remember_me:
++        return generate_long_lived_token(user)
+     return generate_token(user)
