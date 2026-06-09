@@ -5,6 +5,9 @@ from app.schemas import DiffRequest, DiffAnalysisResponse
 from app.services.summarizer import summarize_diff
 
 # Set up a logger that writes to both the console and a log file
+# Ensure logs directory exists before creating the file handler
+os.makedirs("logs", exist_ok=True)
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(message)s",
