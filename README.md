@@ -1,6 +1,6 @@
 # LLM Git Diff Explainer
 
-A production-ready developer utility that parses Git diffs, analyzes the changes, and uses the Gemini LLM to generate structured summaries, risk assessments, and reviewer checklists.
+A developer tool that parses Git diffs, analyzes the changes, and uses the Gemini LLM to generate structured summaries, risk assessments, and reviewer checklists.
 
 Built using Python, FastAPI, the Google GenAI SDK, and Docker.
 
@@ -9,13 +9,13 @@ Built using Python, FastAPI, the Google GenAI SDK, and Docker.
 ## Features
 
 - **Robust Diff Parsing**: Extracts changed files, counts additions/deletions, and highlights security-sensitive risk keywords (e.g., `password`, `jwt`, `secret`, `delete`).
-- **AI-Powered Summarization**: Sends parsed metadata and diff context to Gemini 2.5 Flash to generate structured JSON summaries, risk tiers (`low`/`medium`/`high`), key changes, and targeted testing suggestions.
+- **AI-Powered Summarization**: Sends parsed metadata and diff context to Gemini (default `gemini-3.5-flash-lite`, configurable with `GEMINI_MODEL`) to generate structured JSON summaries, risk tiers (`low`/`medium`/`high`), key changes, and targeted testing suggestions.
 - **Dual Interface**:
   - **FastAPI Web Server**: REST API endpoint (`/analyze-diff`) with Pydantic schema validation.
   - **Command-Line Interface (CLI)**: Streamlined CLI tool supporting direct file inputs or piped streams (e.g., `git diff | python cli/run_diff_cli.py --stdin`).
-- **Observability**: Structured logging writing concurrently to standard output and `logs/app.log`.
-- **High Test Coverage**: Comprehensive test suite using `pytest` and `unittest.mock` to mock LLM interactions for deterministic, zero-cost CI testing.
-- **Containerized Deployment**: Package-ready `Dockerfile` and `.dockerignore` for zero-setup execution.
+- **Request Logging**: Each API request logs its input size, latency, and outcome (or the error on failure) to standard output and `logs/app.log`.
+- **Tests**: `pytest` tests for the diff parser and API, using `unittest.mock` to stub the LLM so tests run without an API key.
+- **Docker**: `Dockerfile` and `.dockerignore` to run the API in a container.
 - **Automated CI**: GitHub Actions workflow that automatically lints (`ruff`) and tests (`pytest`) code changes on pull requests or pushes to `main`.
 
 ---
@@ -46,7 +46,7 @@ llm-diff-explainer/
 
 ### 1. Prerequisites & API Key
 
-Ensure you have a Gemini API key. Copy the example configuration and add your key:
+You need a free [Gemini API key](https://aistudio.google.com/apikey), and Python 3.11 for the local setup (the pinned dependencies need Python 3.10 or newer). Copy the example configuration and add your key:
 
 ```bash
 cp .env.example .env
@@ -74,8 +74,8 @@ Create a virtual environment, install dependencies, and run:
 
 ```bash
 # Create and activate virtual environment
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+python3 -m venv .venv
+source .venv/bin/activate  # On Windows: python -m venv .venv, then .venv\Scripts\activate
 
 # Install requirements
 pip install -r requirements.txt
@@ -98,6 +98,13 @@ curl -X POST http://localhost:8000/analyze-diff \
   -d '{"diff_text": "YOUR_PATCH_STRING_HERE"}'
 ```
 
+To send the included sample patch:
+
+```bash
+python3 -c 'import json; print(json.dumps({"diff_text": open("sample_data/sample_diff.patch").read()}))' \
+  | curl -X POST http://localhost:8000/analyze-diff -H "Content-Type: application/json" -d @-
+```
+
 ### Interactive CLI
 
 You can read diff files directly or pipe output from `git diff` straight to the CLI script:
@@ -117,7 +124,13 @@ git diff HEAD~1 | python cli/run_diff_cli.py --stdin
 Run the unit and integration tests locally:
 
 ```bash
-pytest tests/ -v
+python -m pytest tests/ -v
 ```
 
 *Note: The test suite patches the LLM client internally using `unittest.mock`. Running tests will not query the real Gemini API or consume your quota.*
+
+---
+
+## License
+
+Released under the [MIT License](LICENSE).
