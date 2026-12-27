@@ -5,6 +5,8 @@ import sys
 # Add the project root to Python's path so 'app' can be found
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from google.genai import errors as genai_errors
+
 from app.services.summarizer import summarize_diff
 
 
@@ -35,7 +37,11 @@ def main():
         sys.exit(1)
 
     # Run it through the same pipeline the API uses
-    result = summarize_diff(diff_text)
+    try:
+        result = summarize_diff(diff_text)
+    except (RuntimeError, ValueError, genai_errors.APIError) as e:
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)
 
     # Print clean output
     print("\n=== Diff Analysis ===\n")

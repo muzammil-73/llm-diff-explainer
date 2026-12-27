@@ -53,3 +53,12 @@ def test_analyze_diff_missing_body_returns_422():
     # Sending an empty body should be rejected by FastAPI schema validation
     response = client.post("/analyze-diff", json={})
     assert response.status_code == 422
+
+
+def test_analyze_diff_llm_failure_returns_clear_error():
+    # If the LLM call fails (e.g. no API key), the API should say why instead of a bare 500
+    with patch("app.services.summarizer.call_llm", side_effect=RuntimeError("GEMINI_API_KEY is not set.")):
+        response = client.post("/analyze-diff", json={"diff_text": "diff --git a/x b/x"})
+
+    assert response.status_code == 500
+    assert "GEMINI_API_KEY" in response.json()["detail"]
