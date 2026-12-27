@@ -1,6 +1,8 @@
 import json
+
 from app.services.diff_parser import parse_diff
 from app.services.llm_client import call_llm
+
 
 def build_prompt(diff_text: str, metadata: dict) -> str:
     trimmed_diff = diff_text[:3000]

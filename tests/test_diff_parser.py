@@ -1,11 +1,13 @@
-import sys
 import os
+import sys
+from pathlib import Path
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app.services.diff_parser import parse_diff
 
 # A sample diff we can use across all tests
-SAMPLE_DIFF = open("sample_data/sample_diff.patch").read()
+SAMPLE_DIFF = Path("sample_data/sample_diff.patch").read_text()
 
 
 def test_files_changed():

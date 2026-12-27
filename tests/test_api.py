@@ -1,9 +1,13 @@
-import sys
 import os
+import sys
+from pathlib import Path
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from unittest.mock import patch
+
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 client = TestClient(app)
@@ -28,7 +32,7 @@ def test_analyze_diff_returns_correct_shape():
     with patch("app.services.summarizer.call_llm", return_value=FAKE_LLM_RESPONSE):
         response = client.post(
             "/analyze-diff",
-            json={"diff_text": open("sample_data/sample_diff.patch").read()}
+            json={"diff_text": Path("sample_data/sample_diff.patch").read_text()}
         )
 
     assert response.status_code == 200

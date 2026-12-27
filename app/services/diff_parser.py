@@ -1,5 +1,6 @@
 import re
 
+
 def extract_changed_files(diff_text: str) -> list:
     pattern = r"diff --git a/.+ b/(.+)"
     return re.findall(pattern, diff_text)
