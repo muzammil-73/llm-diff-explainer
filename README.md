@@ -13,7 +13,7 @@ Built using Python, FastAPI, the Google GenAI SDK, and Docker.
 - **Dual Interface**:
   - **FastAPI Web Server**: REST API endpoint (`/analyze-diff`) with Pydantic schema validation.
   - **Command-Line Interface (CLI)**: Streamlined CLI tool supporting direct file inputs or piped streams (e.g., `git diff | python cli/run_diff_cli.py --stdin`).
-- **Request Logging**: Each API request logs its input size, latency, and outcome (or the error on failure) to standard output and `logs/app.log`.
+- **Request Logging**: Request logging of input size, latency and errors, written to standard output and `logs/app.log` (API only).
 - **Tests**: `pytest` tests for the diff parser and API, using `unittest.mock` to stub the LLM so tests run without an API key.
 - **Docker**: `Dockerfile` and `.dockerignore` to run the API in a container.
 - **Automated CI**: GitHub Actions workflow that automatically lints (`ruff`) and tests (`pytest`) code changes on pull requests or pushes to `main`.
@@ -115,6 +115,29 @@ python cli/run_diff_cli.py --file sample_data/sample_diff.patch
 
 # Option B: Pipe git diff directly
 git diff HEAD~1 | python cli/run_diff_cli.py --stdin
+```
+
+### Example Output
+
+Real output from `python cli/run_diff_cli.py --file sample_data/sample_diff.patch` (model `gemini-3.5-flash-lite`). The summary, risk level, key changes and checks come from the LLM, so the wording will differ between runs:
+
+```text
+=== Diff Analysis ===
+
+Summary:     Updated jwt.decode to explicitly specify allowed algorithms and added a 'remember_me' parameter to the login function for long-lived token generation.
+Risk Level:  medium
+Files:       1
+Lines Added: 4  Removed: 2
+Risk Keywords: password, secret, token, auth, jwt, key
+
+Key Changes:
+  - Added algorithms=['HS256'] to jwt.decode() to prevent algorithm confusion attacks.
+  - Added an optional 'remember_me' boolean parameter to the login function.
+  - Conditional token generation returning a long-lived token when 'remember_me' is true.
+
+Reviewer Checks:
+  - Verify that generate_long_lived_token enforces appropriate and secure expiration limits.
+  - Ensure tests cover both standard and 'remember_me' login paths.
 ```
 
 ---
