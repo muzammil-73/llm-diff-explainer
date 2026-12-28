@@ -28,7 +28,7 @@ jobs:
 
       # Step 4 — Run the linter to catch code style issues
       - name: Run linter
-        run: pip install ruff && ruff check .
+        run: pip install ruff==0.17.8 && ruff check .
 
       # Step 5 — Run the tests
       - name: Run tests

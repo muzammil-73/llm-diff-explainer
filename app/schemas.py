@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from typing import List
+
 
 class DiffRequest(BaseModel):
     diff_text: str
@@ -7,9 +7,9 @@ class DiffRequest(BaseModel):
 class DiffAnalysisResponse(BaseModel):
     summary: str
     risk_level: str
-    key_changes: List[str]
-    reviewer_checks: List[str]
+    key_changes: list[str]
+    reviewer_checks: list[str]
     files_changed: int
     added_lines: int
     removed_lines: int
-    risk_keywords: List[str]
+    risk_keywords: list[str]

@@ -1,9 +1,13 @@
-import sys
 import os
+import sys
+from pathlib import Path
+
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from unittest.mock import patch
+
 from fastapi.testclient import TestClient
+
 from app.main import app
 
 client = TestClient(app)
@@ -28,7 +32,7 @@ def test_analyze_diff_returns_correct_shape():
     with patch("app.services.summarizer.call_llm", return_value=FAKE_LLM_RESPONSE):
         response = client.post(
             "/analyze-diff",
-            json={"diff_text": open("sample_data/sample_diff.patch").read()}
+            json={"diff_text": Path("sample_data/sample_diff.patch").read_text()}
         )
 
     assert response.status_code == 200
@@ -49,3 +53,12 @@ def test_analyze_diff_missing_body_returns_422():
     # Sending an empty body should be rejected by FastAPI schema validation
     response = client.post("/analyze-diff", json={})
     assert response.status_code == 422
+
+
+def test_analyze_diff_llm_failure_returns_clear_error():
+    # If the LLM call fails (e.g. no API key), the API should say why instead of a bare 500
+    with patch("app.services.summarizer.call_llm", side_effect=RuntimeError("GEMINI_API_KEY is not set.")):
+        response = client.post("/analyze-diff", json={"diff_text": "diff --git a/x b/x"})
+
+    assert response.status_code == 500
+    assert "GEMINI_API_KEY" in response.json()["detail"]

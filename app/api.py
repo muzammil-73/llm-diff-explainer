@@ -1,8 +1,10 @@
 import logging
 import os
 import time
-from fastapi import APIRouter
-from app.schemas import DiffRequest, DiffAnalysisResponse
+
+from fastapi import APIRouter, HTTPException
+
+from app.schemas import DiffAnalysisResponse, DiffRequest
 from app.services.summarizer import summarize_diff
 
 # Set up a logger that writes to both the console and a log file
@@ -44,4 +46,4 @@ def analyze_diff(request: DiffRequest):
     except Exception as e:
         duration = round(time.time() - start_time, 2)
         logger.error(f"Request failed after {duration}s — {type(e).__name__}: {e}")
-        raise
+        raise HTTPException(status_code=500, detail=f"Diff analysis failed: {e}") from e
